@@ -1,0 +1,711 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Construction OS</title>
+<meta name="claude:search" content="Project website and live demo for an AI construction operating system. Type or speak a messy site update in English, Hindi or Hinglish and watch it become progress, a daily progress report (DPR), schedule forecast, material check, cost impact and risk alerts. Also covers problem, methodology, architecture, roadmap and references. Looks like a blueprint-style dashboard with a WhatsApp chat.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: blueprint-paper ground, sticky nav, compact hero, then a two-column live demo (WhatsApp phone + AI readout) over a six-panel dashboard, then review sections. */
+:root{
+  --bg:#F2F5F7; --surface:#FFFFFF; --surface2:#E8EDF1; --line:#D2DAE1; --grid:rgba(29,78,137,.07);
+  --ink:#12202C; --muted:#54636F; --accent:#1D4E89; --accent-ink:#FFFFFF; --accent-soft:#DCE8F5;
+  --wa:#DCF3C9; --wa-ink:#10281A; --wa-bg:#E7E0D4; --wa-head:#1F6F54; --in:#FFFFFF;
+  --good:#1B7A4B; --good-soft:#DDF1E6; --warn:#9A5B00; --warn-soft:#FBEBCB; --bad:#B42318; --bad-soft:#FADDD9;
+  --f-head:'Space Grotesk',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif; --f-mono:'JetBrains Mono',ui-monospace,monospace;
+  --r:10px; --shadow:0 1px 2px rgba(18,32,44,.06),0 8px 24px rgba(18,32,44,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D151C; --surface:#15202A; --surface2:#1C2A36; --line:#2A3945; --grid:rgba(106,169,240,.07);
+  --ink:#E6EDF2; --muted:#93A4B1; --accent:#6AA9F0; --accent-ink:#08121C; --accent-soft:#1A3250;
+  --wa:#1F4D3A; --wa-ink:#E6F5EC; --wa-bg:#101B1A; --wa-head:#17493A; --in:#1E2B35;
+  --good:#4CC38A; --good-soft:#143525; --warn:#E5A94B; --warn-soft:#3A2B10; --bad:#F2796B; --bad-soft:#40201C; --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D151C; --surface:#15202A; --surface2:#1C2A36; --line:#2A3945; --grid:rgba(106,169,240,.07);
+  --ink:#E6EDF2; --muted:#93A4B1; --accent:#6AA9F0; --accent-ink:#08121C; --accent-soft:#1A3250;
+  --wa:#1F4D3A; --wa-ink:#E6F5EC; --wa-bg:#101B1A; --wa-head:#17493A; --in:#1E2B35;
+  --good:#4CC38A; --good-soft:#143525; --warn:#E5A94B; --warn-soft:#3A2B10; --bad:#F2796B; --bad-soft:#40201C; --shadow:none; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--f-head);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin-inline:auto}
+.mono{font-family:var(--f-mono)}
+.label{font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px var(--f-head);white-space:nowrap}
+.brand i{width:26px;height:26px;border:2px solid var(--accent);border-radius:6px;position:relative;display:block}
+.brand i::before,.brand i::after{content:"";position:absolute;background:var(--accent)}
+.brand i::before{left:5px;right:5px;top:50%;height:2px;margin-top:-1px}
+.brand i::after{top:5px;bottom:5px;left:50%;width:2px;margin-left:-1px}
+.nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav button{background:none;border:0;padding:8px 10px;border-radius:8px;color:var(--muted);font-size:13.5px;white-space:nowrap}
+.nav button:hover{color:var(--ink);background:var(--surface2)}
+.theme{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;color:var(--muted)}
+
+/* hero */
+.hero{padding-block:56px 40px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{font:500 12px var(--f-mono);padding:5px 9px;border:1px solid var(--line);background:var(--surface);border-radius:6px;color:var(--muted)}
+.hero h1{font-size:clamp(36px,5.6vw,64px);font-weight:700;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .sub{margin-top:18px;font-size:17px;color:var(--muted);max-width:56ch}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.btn{border:1px solid var(--line);background:var(--surface);padding:10px 16px;border-radius:8px;font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.say{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.say q{display:block;quotes:none;font:500 18px/1.45 var(--f-head);margin:10px 0 16px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts span{font:500 12px var(--f-mono);background:var(--accent-soft);color:var(--accent);padding:4px 8px;border-radius:5px}
+
+section.s{padding-block:56px 8px}
+.sh{display:flex;flex-direction:column;gap:8px;margin-bottom:26px;max-width:70ch}
+.sh h2{font-size:clamp(26px,3.4vw,36px)}
+.sh p{color:var(--muted)}
+
+/* demo */
+.demo{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:24px;align-items:start}
+.phone{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.ph-head{background:var(--wa-head);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.ph-head .av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font:700 13px var(--f-head)}
+.ph-head b{display:block;font-size:14.5px;line-height:1.2}
+.ph-head small{opacity:.8;font-size:11.5px}
+.chat{background:var(--wa-bg);height:430px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:8px 10px 6px;border-radius:10px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.eng{align-self:flex-end;background:var(--wa);color:var(--wa-ink);border-top-right-radius:2px}
+.msg.bot{align-self:flex-start;background:var(--in);color:var(--ink);border-top-left-radius:2px}
+.msg .meta{display:flex;gap:8px;justify-content:space-between;font:11px var(--f-mono);opacity:.7;margin-top:4px}
+.msg .tag{display:flex;gap:6px;align-items:center;font:500 11px var(--f-mono);opacity:.75;margin-bottom:4px}
+.msg img{display:block;max-width:100%;border-radius:6px;margin-bottom:6px}
+.msg.bot b{font-weight:600}
+.typing{align-self:flex-start;background:var(--in);padding:8px 12px;border-radius:10px;font:12px var(--f-mono);color:var(--muted)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--surface2);scrollbar-width:thin}
+.chips button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:12px;white-space:nowrap}
+.chips button:hover{border-color:var(--accent);color:var(--accent)}
+.comp{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line);align-items:flex-end;background:var(--surface)}
+.comp textarea{flex:1;min-width:0;resize:none;border:1px solid var(--line);border-radius:18px;padding:8px 12px;font:14px/1.4 var(--f-body);background:var(--bg);color:var(--ink);max-height:96px}
+.ib{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:12px;font-weight:600}
+.ib.send{background:var(--wa-head);color:#fff;border-color:var(--wa-head)}
+.ib.rec{background:var(--bad);color:#fff;border-color:var(--bad)}
+.engine{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:4px 9px;font-size:12px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+
+.read{display:grid;gap:16px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.card h3{font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.card h3 small{font:500 11px var(--f-mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-weight:500}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.pipe div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.pipe b{display:block;font:500 15px var(--f-mono)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kv div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.kv b{display:block;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.kv .miss b{color:var(--muted);font-weight:400}
+.checks,.fired{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13.5px}
+.checks li,.fired li{display:grid;grid-template-columns:20px 1fr;gap:6px}
+.ok{color:var(--good)}.no{color:var(--bad)}.wn{color:var(--warn)}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px;align-items:start}
+.dash .wide{grid-column:1/-1}.dash .span2{grid-column:span 2}
+@media (max-width:1000px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.dash{grid-template-columns:minmax(0,1fr)}.dash .span2{grid-column:auto}}
+.pill{display:inline-block;font:500 11.5px var(--f-mono);padding:3px 8px;border-radius:5px;white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.info{background:var(--accent-soft);color:var(--accent)}
+.bar{height:8px;background:var(--surface2);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:4px}
+.bar.g i{background:var(--good)}
+.row{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0;padding-top:0}
+.row.hl{background:var(--accent-soft);margin-inline:-10px;padding-inline:10px;border-radius:8px}
+.rt{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13.5px;flex-wrap:wrap}
+.rt span:first-child{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.big{font:700 34px var(--f-head);letter-spacing:-.02em}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.stat b{display:block;font:600 16px var(--f-head)}
+.risk{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13.5px}
+.risk.high{border-left-color:var(--bad)}.risk.medium{border-left-color:var(--warn)}.risk.low{border-left-color:var(--accent)}
+.risk b{display:block;margin-bottom:2px}
+.risk details{margin-top:6px}
+.risk summary{cursor:pointer;color:var(--accent);font-size:12.5px}
+.msgp{margin-top:6px;background:var(--wa);color:var(--wa-ink);padding:8px 10px;border-radius:8px;font-size:12.5px;white-space:pre-wrap}
+.paper{font:12.5px/1.6 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;white-space:pre;max-height:380px;overflow-y:auto}
+.note{font-size:12.5px;color:var(--muted)}
+.empty{color:var(--muted);font-size:13.5px}
+
+/* sections */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.card.flat h4{font-size:16px;margin-bottom:6px}
+.card.flat p,.card.flat li{color:var(--muted);font-size:14px}
+.card.flat ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.flow>div{padding:20px;border-left:1px solid var(--line);min-width:0}
+.flow>div:first-child{border-left:0}
+.flow h3{font-size:22px;margin:6px 0 10px}
+.flow ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px;color:var(--muted)}
+.hier{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px}
+.hier span{font:500 12px var(--f-mono);border:1px solid var(--line);background:var(--surface);padding:4px 8px;border-radius:5px}
+.hier i{color:var(--muted);font-style:normal}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.tl>div{padding:18px;border-left:1px solid var(--line)}
+.tl>div:first-child{border-left:0}
+.tl .lab{font:500 12px var(--f-mono);color:var(--accent)}
+.tl h4{font-size:16px;margin:6px 0}
+.tl p{font-size:13.5px;color:var(--muted)}
+.stage{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.stage:first-child{border-top:0}
+.stage b{font:500 13px var(--f-mono);color:var(--accent)}
+.stage span{color:var(--muted)}
+.refs{margin:0;padding-left:22px;display:grid;gap:10px;font-size:13.5px;color:var(--muted)}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.team div{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:12px 14px}
+.team b{display:block;font-size:14.5px}
+.team span{font:12px var(--f-mono);color:var(--muted)}
+footer{margin-block:56px 0;padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer{padding-bottom:max(28px,env(safe-area-inset-bottom,0px))}
+
+@media (max-width:900px){
+  .hero-grid,.demo{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:minmax(0,1fr)}.flow>div{border-left:0;border-top:1px solid var(--line)}.flow>div:first-child{border-top:0}
+  .cols2{grid-template-columns:minmax(0,1fr)}
+  .nav{display:none}
+  .theme{margin-left:auto}
+}
+@media (max-width:520px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-block:36px 28px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><i aria-hidden="true"></i>Construction OS</div>
+    <nav class="nav" aria-label="Sections">
+      <button data-go="demo">Live demo</button><button data-go="problem">Problem</button><button data-go="method">Methodology</button><button data-go="req">Requirements</button><button data-go="road">Roadmap</button><button data-go="refs">References</button>
+    </nav>
+    <button class="theme" id="themeBtn" type="button">Theme</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow"><span class="chip">BAI506 Mini Project</span><span class="chip">Final Review 3</span><span class="chip">AI &amp; ML · BMSIT&amp;M · 2026-27</span></div>
+      <h1>Site teams talk.<br><em>The project updates itself.</em></h1>
+      <p class="sub">A voice and WhatsApp-first AI operating system that turns messy construction-site updates into progress, daily progress reports, schedule, material, cost and risk actions. No forms for the engineer to fill.</p>
+      <div class="cta">
+        <button class="btn primary" data-go="demo" type="button">Send a site update</button>
+        <button class="btn" data-go="method" type="button">How it works</button>
+      </div>
+    </div>
+    <div class="say">
+      <span class="label">One 20-second voice note</span>
+      <q>“Tower A, Floor 4, west wing blockwork is 80% complete. Six workers today. Around 500 blocks are left. Contractor expects to finish tomorrow.”</q>
+      <div class="acts"><span>Locate</span><span>Progress</span><span>DPR</span><span>Schedule</span><span>Quantity</span><span>Material</span><span>Cost</span><span>Alert</span></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+<section class="s" id="demo">
+  <div class="sh">
+    <span class="label">Live demo</span>
+    <h2>Send an update. Watch the project change.</h2>
+    <p>Type a site update, record one with the mic, or tap a sample. The assistant extracts the details, checks them against the BOQ and updates every panel below. Project data is a sample (Skyline Residency, Pune).</p>
+  </div>
+
+  <div class="demo">
+    <div class="phone" aria-label="WhatsApp style chat">
+      <div class="ph-head"><div class="av">SU</div><div><b>Skyline Site Updates</b><small>Construction OS bot · 4 members</small></div></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <div class="comp">
+        <label class="ib" for="photo" title="Attach a site photo" style="cursor:pointer">Img</label>
+        <input type="file" id="photo" accept="image/*" hidden>
+        <textarea id="inp" rows="1" placeholder="Speak or type the site update…" aria-label="Site update message"></textarea>
+        <button class="ib" id="mic" type="button" title="Dictate a voice note" hidden>Mic</button>
+        <button class="ib send" id="send" type="button" title="Send">Go</button>
+      </div>
+      <div class="engine">
+        <span>AI engine</span>
+        <span class="seg" role="group" aria-label="AI engine">
+          <button type="button" id="eng-ai" aria-pressed="false" disabled>Claude LLM</button>
+          <button type="button" id="eng-rules" aria-pressed="true">Offline rules</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="read">
+      <div class="card">
+        <h3>What the AI understood <small id="engLabel"></small></h3>
+        <div class="pipe" id="pipe"></div>
+        <div class="kv" id="kv"></div>
+      </div>
+      <div class="cols2">
+        <div class="card"><h3>Checked against BOQ</h3><ul class="checks" id="checks"></ul></div>
+        <div class="card"><h3>Actions fired</h3><ul class="fired" id="fired"></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash">
+    <div class="card" id="pProgress"></div>
+    <div class="card" id="pCost"></div>
+    <div class="card" id="pMat"></div>
+    <div class="card wide" id="pSched"></div>
+    <div class="card" id="pRisk"></div>
+    <div class="card span2" id="pDpr"></div>
+  </div>
+  <p class="note" style="margin-top:14px">Production path: WhatsApp voice notes go through OpenAI Whisper, then an LLM agent chain extracts the fields. In this demo, text, browser dictation or sample transcripts stand in for the Whisper step. Alerts are previews and nothing is sent.</p>
+</section>
+
+<section class="s" id="problem">
+  <div class="sh"><span class="label">Problem</span><h2>The site is physical. The information is scattered.</h2><p>Updates live in WhatsApp, Excel, paper, calls and photos. Management finds out about delays and shortages after they have started.</p></div>
+  <div class="grid3">
+    <div class="card flat"><h4>Late visibility</h4><p>Delays, shortages and issues surface after losses begin.</p></div>
+    <div class="card flat"><h4>Manual reporting</h4><p>Engineers retype one update into WhatsApp, the DPR, Excel and a dashboard.</p></div>
+    <div class="card flat"><h4>Disconnected data</h4><p>Progress is not linked to the BOQ, schedule, material, contractor and cost.</p></div>
+    <div class="card flat"><h4>Low adoption</h4><p>ERP-style tools fail because site teams have no time to fill forms.</p></div>
+  </div>
+  <div class="sh" style="margin-top:36px"><h3 style="font-size:20px">Literature survey outcome</h3></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Existing approach</th><th>Strength</th><th>Limitation found</th></tr></thead>
+    <tbody>
+      <tr><td>FalconBrick, RDash, Powerplay, Tactive</td><td>Structured dashboards and mobile apps for execution and monitoring</td><td>Rigid form entry. Field workers bypass the system, so logs are incomplete.</td></tr>
+      <tr><td>Onsite</td><td>WhatsApp-style workflows, ERP and accounting links</td><td>Updates are still not turned into linked BOQ, schedule and inventory actions by AI.</td></tr>
+      <tr><td>Excel + WhatsApp</td><td>Default site habit, zero training</td><td>Unstructured, siloed, never linked to the BOQ, schedule or stock register.</td></tr>
+      <tr><td><b>Construction OS</b></td><td>Captures from voice and WhatsApp, so adoption starts from existing behaviour</td><td>Research gap addressed: an AI action engine across DPR, progress, schedule, material and alerts.</td></tr>
+    </tbody></table></div>
+  <p class="note" style="margin-top:10px">Competitor details come from public product pages. Confirm in live demos before presenting as fact.</p>
+</section>
+
+<section class="s" id="method">
+  <div class="sh"><span class="label">Proposed methodology</span><h2>Capture, understand, act.</h2><p>The product is an AI action engine, not another dashboard. Natural site communication becomes structured project state.</p></div>
+  <div class="flow">
+    <div><span class="label">Layer 1</span><h3>Capture</h3><ul><li>Voice notes and text via WhatsApp API webhook</li><li>Photos and video as proof</li><li>Offline mobile capture, queued for later sync</li><li>English, Hindi and regional languages</li></ul></div>
+    <div><span class="label">Layer 2</span><h3>Understand</h3><ul><li>Speech-to-text with OpenAI Whisper</li><li>Multilingual text normalisation and cleaning</li><li>LLM entity and intent extraction: location, activity, quantity, contractor, issue</li><li>Validation against BOQ and hierarchy</li></ul></div>
+    <div><span class="label">Layer 3</span><h3>Act</h3><ul><li>Update the relational project database</li><li>Auto-generate the DPR</li><li>Recalculate remaining quantity, materials and schedule</li><li>Send risk alerts and contractor notifications</li></ul></div>
+  </div>
+  <div class="hier" aria-label="Project hierarchy"><span>Company</span><i>→</i><span>Project</span><i>→</i><span>Tower</span><i>→</i><span>Floor</span><i>→</i><span>Zone</span><i>→</i><span>Activity</span><i>→</i><span>BOQ</span><i>→</i><span>Schedule</span><i>→</i><span>Cost</span><i>→</i><span>Material</span><i>→</i><span>Contractor</span></div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card flat"><h4>Worked example</h4><p>Audio arrives through the webhook. Whisper transcribes it. The LLM agent returns JSON with tower, floor, zone, activity, progress, workers and remaining quantity. The payload updates the database, recomputes completion against the baseline and flags a material shortage if stock cannot cover the remaining work.</p></div>
+    <div class="card flat"><h4>Objectives</h4><ul><li>Build a conversational parsing engine (Whisper plus LLM entity recognition) for location, activity, progress, worker count and material quantities.</li><li>Auto-generate DPRs, update schedule timelines, recalculate material needs and send delay and risk notifications.</li></ul></div>
+  </div>
+</section>
+
+<section class="s" id="req">
+  <div class="sh"><span class="label">System requirements</span><h2>What the system must do, and how well.</h2></div>
+  <div class="grid2">
+    <div class="card flat"><h4>Functional</h4><ul><li><b>Multilingual voice processing:</b> English, Hindi and regional speech.</li><li><b>Entity mapping:</b> free text to Company → Project → Tower → Floor → Activity → BOQ.</li><li><b>Automated DPR:</b> continuous compilation with no human step.</li><li><b>Predictive risk alerting:</b> SMS or WhatsApp to project managers when actual drifts from plan.</li></ul></div>
+    <div class="card flat"><h4>Non-functional</h4><ul><li><b>Latency:</b> voice submission to dashboard in under 60 seconds.</li><li><b>Reliability:</b> message queue for offline site updates and delayed syncs.</li><li><b>Scalability:</b> modular API for concurrent updates across sites.</li><li><b>Target:</b> reduce manual reporting effort by over 80%. This is a design target to be measured in pilots.</li></ul></div>
+  </div>
+</section>
+
+<section class="s" id="road">
+  <div class="sh"><span class="label">Roadmap</span><h2>Prove one magic workflow, then expand.</h2><p>A 90-day build plan. Add modules only after real sites use the core product every day.</p></div>
+  <div class="tl">
+    <div><span class="lab">Stage 1</span><h4>Site research and workflow map</h4><p>Visit sites, watch WhatsApp, Excel, paper and call habits. Interview engineers, PMs, QS, procurement and contractors.</p></div>
+    <div><span class="lab">Stage 2</span><h4>BOQ, schedule and project brain</h4><p>Import BOQ and schedule. Build the hierarchy that every update maps to.</p></div>
+    <div><span class="lab">Stage 3</span><h4>WhatsApp, voice and photo capture</h4><p>Webhook intake, Whisper transcription, multilingual extraction, photo proof.</p></div>
+    <div><span class="lab">Stage 4</span><h4>AI DPR, progress and alerts</h4><p>Dashboard showing what happened, what is late and what needs action.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card flat">
+      <h4>After the MVP</h4>
+      <div class="stage"><b>1</b><div>Procurement and material intelligence <span>· predict shortages, compare vendors, draft RFQs</span></div></div>
+      <div class="stage"><b>2</b><div>Cost and contractor tracking <span>· budget vs actual, productivity, billing</span></div></div>
+      <div class="stage"><b>3</b><div>Delay and cost-overrun prediction</div></div>
+      <div class="stage"><b>4</b><div>Tally, Zoho, SAP and ERP integrations</div></div>
+      <div class="stage"><b>5–7</b><div>Computer vision, BIM and digital twin, customer portal</div></div>
+    </div>
+    <div class="card flat">
+      <h4>Pilot success target</h4>
+      <ul><li>Site update in under 60 seconds.</li><li>Daily use by site engineers and strong weekly usage.</li><li>Clear drop in manual reporting time.</li><li>A clear reason for companies to pay.</li></ul>
+      <h4 style="margin-top:16px">Not building yet</h4>
+      <p>Full ERP or accounting, full BIM engine, perfect computer vision, a customer portal, 20 AI agents, many dashboards.</p>
+      <h4 style="margin-top:16px">Go-to-market</h4>
+      <p>Mid-sized developers and contractors in Mumbai, Pune and major metros. 3–5 companies across 5–10 active sites. Subscription plus active-project pricing, unlimited field users.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="refs">
+  <div class="sh"><span class="label">Conclusion and references</span><h2>One thing to get right: a voice note that updates the site.</h2><p>If this works smoothly on real Indian sites, it is the base for cost, procurement and prediction. Future scope: procurement intelligence, cost tracking, delay prediction, ERP integrations and computer vision.</p></div>
+  <ol class="refs">
+    <li>A. Vaswani et al., “Attention is all you need,” in Proc. NeurIPS, vol. 30, pp. 5998–6008, 2017.</li>
+    <li>A. Radford et al., “Robust speech recognition via large-scale weak supervision,” in Proc. ICML, PMLR, pp. 28492–28518, 2023.</li>
+    <li>J. Mark and R. S. Srinivasan, “Integration of artificial intelligence and Internet of Things in construction progress monitoring: A comprehensive review,” IEEE Access, vol. 11, pp. 45210–45228, 2023.</li>
+    <li>P. Zhang, N. El-Gohary, and M. Golparvar-Fard, “Knowledge-based entity extraction and intent parsing from unstructured construction daily reports,” IEEE Trans. Eng. Manag., vol. 70, no. 4, pp. 1420–1433, Apr. 2023.</li>
+  </ol>
+  <div class="sh" style="margin-top:32px"><h3 style="font-size:18px">Team</h3></div>
+  <div class="team">
+    <div><b>Athan Sanvi S</b><span>1BY24AI021</span></div>
+    <div><b>Dhyan Shankar N G</b><span>1TD24AI062</span></div>
+    <div><b>Khalid Eltayeb Khalid Ahmed</b><span>1TD24AI088</span></div>
+    <div><b>Sanivarapu Venkata Manoj Kumar Reddy</b><span>1TD24AI159</span></div>
+  </div>
+  <p class="note" style="margin-top:12px">Guide: Dr. Kantharaju V · Batch E18 · Department of AI &amp; ML, BMS Institute of Technology and Management, Bengaluru</p>
+</section>
+<footer>AI-Driven Voice &amp; WhatsApp-First Construction Management &amp; Automation Operating System · Mini Project BAI506 · 2026-27</footer>
+</main>
+
+<script>
+/* ---------- domain model ---------- */
+const WAGE=950, PROJECT='Skyline Residency, Pune';
+const ACT={
+ 'Blockwork':{unit:'blocks',boq:2500,rate:48,prod:85,mats:[['block',1],['cement',.02],['sand',.0012]]},
+ 'Plastering':{unit:'sqm',boq:1800,rate:95,prod:18,mats:[['cement',.12],['sand',.012]]},
+ 'Tiling':{unit:'sqm',boq:640,rate:160,prod:8,mats:[['tile',1.05],['cement',.05]]},
+ 'Electrical conduit':{unit:'m',boq:1200,rate:38,prod:60,mats:[['conduit',1.05]]},
+ 'Waterproofing':{unit:'sqm',boq:400,rate:120,prod:25,mats:[]},
+ 'Plumbing':{unit:'m',boq:900,rate:70,prod:40,mats:[]},
+ 'Formwork':{unit:'sqm',boq:700,rate:210,prod:15,mats:[]},
+ 'Slab casting':{unit:'m3',boq:120,rate:6200,prod:12,mats:[['cement',7]]},
+ 'Painting':{unit:'sqm',boq:2200,rate:34,prod:40,mats:[]}
+};
+const MAT0={block:{name:'Blocks',unit:'nos',stock:820,lead:2},cement:{name:'Cement',unit:'bags',stock:150,lead:1},sand:{name:'Sand',unit:'t',stock:10,lead:1},tile:{name:'Tiles',unit:'sqm',stock:300,lead:4},conduit:{name:'Conduit',unit:'m',stock:700,lead:3}};
+const ITEM0=[
+ {id:'A4W-BLK',tower:'A',floor:4,zone:'West wing',activity:'Blockwork',boq:2500,done:1500,workers:6,plan:2,contractor:'Shree Masonry'},
+ {id:'B7E-PLS',tower:'B',floor:7,zone:'East wing',activity:'Plastering',boq:1800,done:900,workers:8,plan:7,contractor:'Patil & Sons'},
+ {id:'A3C-TIL',tower:'A',floor:3,zone:'Core',activity:'Tiling',boq:640,done:400,workers:5,plan:6,contractor:'Kapoor Tiles'},
+ {id:'A5E-ELC',tower:'A',floor:5,zone:'East wing',activity:'Electrical conduit',boq:1200,done:300,workers:4,plan:4,contractor:'Volt Works'}
+];
+const SAMPLES=[
+ {k:'English voice note',t:'Tower A, Floor 4, west wing blockwork is 80% complete. Six workers today. Around 500 blocks are left. Contractor expects to finish tomorrow.',voice:true},
+ {k:'Hinglish',t:'Tower B floor 7 east wing mein plastering 70 percent ho gayi, 8 log the, 540 sqm baki hai, 3 din mein khatam hoga. 40 bags cement chahiye.',voice:true},
+ {k:'Hindi',t:'टावर ए, फ्लोर 3, कोर टाइलिंग 85 प्रतिशत पूरा, 5 मजदूर, 96 sqm बाकी, कल खत्म होगा',voice:true},
+ {k:'Issue report',t:'Tower A floor 5 east wing conduit 40% done, 4 workers. Rain stopped work for two hours and the cutting machine is not working. Need 300 m conduit.'},
+ {k:'Missing details',t:'Plastering is almost done, 6 workers'}
+];
+let S, ENGINE='rules', SAMPLE=null;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-IN');
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const dayStr=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})};
+const hhmm=d=>d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
+const loc=i=>`Tower ${i.tower} · Floor ${i.floor} · ${i.zone}`;
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+function fresh(){
+  const now=new Date();
+  return {items:clone(ITEM0),mats:clone(MAT0),issues:[],requests:[],flags:[],last:null,chat:[],busy:false,hl:null,
+    dpr:[
+      {t:'10:05',by:'Ramesh (Supervisor)',id:'B7E-PLS',text:'Plastering 50% complete, 8 workers',sample:true},
+      {t:'11:40',by:'Anita (Site engineer)',id:'A3C-TIL',text:'Tiling 62.5% complete, 5 workers',sample:true}
+    ]};
+}
+
+function derive(it){
+  const a=ACT[it.activity], rem=Math.max(0,it.boq-it.done), cap=Math.max(1,it.workers*a.prod);
+  let days=Math.ceil(rem/cap-1e-9), matNote=null;
+  const pm=a.mats[0];
+  if(pm&&rem>0){const m=S.mats[pm[0]],need=rem*pm[1];
+    if(need>m.stock+1e-9){const short=need-m.stock;const d2=m.lead+Math.ceil(short/(cap*pm[1])-1e-9);matNote={mat:pm[0],short:short/pm[1],shortMat:short,lead:m.lead,need,stock:m.stock};if(d2>days)days=d2;}}
+  return {rem,pct:it.done/it.boq*100,cap,days,variance:days-it.plan,matNote,unit:a.unit};
+}
+function demand3(key){let d=0;S.items.forEach(it=>{const a=ACT[it.activity],x=a.mats.find(m=>m[0]===key);if(!x)return;const r=derive(it);d+=Math.min(r.rem,r.cap*3)*x[1]});return d}
+function risks(){
+  const R=[];
+  S.items.forEach(it=>{const d=derive(it);
+    if(d.matNote){const mn=d.matNote,m=S.mats[mn.mat];
+      R.push({sev:mn.short/(it.boq-it.done)>.25?'high':'medium',title:`${m.name} shortage at ${loc(it)}`,
+      detail:`${it.activity}: ${fmt(d.rem)} ${d.unit} left needs ${fmt(mn.need)} ${m.unit} of ${m.name.toLowerCase()}. Stock is ${fmt(mn.stock)}. Supplier lead time is ${m.lead} days.`,
+      action:`Order ${fmt(Math.ceil(mn.shortMat))} ${m.unit} of ${m.name.toLowerCase()} today.`,owner:'Procurement',
+      msg:`Alert · ${PROJECT}\n${loc(it)} ${it.activity}: stock ${fmt(mn.stock)} vs ${fmt(mn.need)} ${m.unit} needed. Forecast finish ${dayStr(d.days)} (plan ${dayStr(it.plan)}).\nAction: confirm ${fmt(Math.ceil(mn.shortMat))} ${m.unit} delivery.\n(preview, not sent)`});}
+    else if(d.variance>0&&d.rem>0)R.push({sev:d.variance>1?'high':'medium',title:`${it.activity} may finish ${d.variance} day${d.variance>1?'s':''} late`,detail:`${loc(it)}: ${fmt(d.rem)} ${d.unit} left at ${fmt(d.cap)} per day. Forecast ${dayStr(d.days)}, plan ${dayStr(it.plan)}.`,action:'Add crew or extend shift.',owner:'Project manager',msg:`Alert · ${PROJECT}\n${loc(it)} ${it.activity} forecast ${dayStr(d.days)} vs plan ${dayStr(it.plan)}.\nAction: add crew or extend shift.\n(preview, not sent)`});
+  });
+  S.issues.forEach(x=>R.push({sev:x.sev,title:x.label,detail:`${x.where}: “${x.text}”`,action:x.action,owner:x.owner,msg:`Issue · ${PROJECT}\n${x.where}: ${x.text}\nAction: ${x.action}\n(preview, not sent)`}));
+  S.flags.forEach(f=>R.push(f));
+  const o={high:0,medium:1,low:2};return R.sort((a,b)=>o[a.sev]-o[b.sev]);
+}
+function totals(){
+  let budget=0,earned=0,delayCost=0;
+  S.items.forEach(it=>{const a=ACT[it.activity],d=derive(it);budget+=it.boq*a.rate;earned+=it.done*a.rate;if(d.variance>0)delayCost+=d.variance*it.workers*WAGE});
+  const latest={};S.dpr.forEach(e=>latest[e.id]=e);
+  let men=0;Object.keys(latest).forEach(k=>{const it=S.items.find(i=>i.id===k);if(it)men+=it.workers});
+  return {budget,earned,delayCost,men,forecast:budget+delayCost,labour:men*WAGE};
+}
+
+/* ---------- language understanding: offline rules ---------- */
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,do:2,teen:3,chaar:4,paanch:5,panch:5,chhe:6,saat:7,aath:8,nau:9,das:10};
+function norm(t){
+  let s=t.replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c));
+  [['टावर','tower '],['टॉवर','tower '],['फ्लोर','floor '],['ब्लॉकवर्क','blockwork '],['ब्लॉक','blocks '],['प्लास्टर','plastering '],['टाइलिंग','tiling '],['वेस्ट','west '],['ईस्ट','east '],['नॉर्थ','north '],['साउथ','south '],['कोर','core '],['विंग','wing '],['प्रतिशत','percent '],['मजदूर','workers '],['बाकी','left '],['कल','tomorrow '],['आज','today '],['सीमेंट','cement '],['बैग','bags '],['चाहिए','chahiye '],['खत्म','finish '],['पूरा','complete ']].forEach(([a,b])=>{s=s.split(a).join(b)});
+  s=s.replace(/tower\s*ए/g,'tower a').replace(/tower\s*बी/g,'tower b').replace(/tower\s*सी/g,'tower c');
+  s=s.toLowerCase().replace(/\bkal\b/g,'tomorrow').replace(/\baaj\b/g,'today').replace(/\bparso\b/g,'day after tomorrow').replace(/\b(baki|baaki|bacha|bachi)\b/g,'left').replace(/\b(log|mazdoors?)\b/g,'workers').replace(/\bdin\b/g,'days').replace(/\bkhatam\b/g,'finish');
+  return s;
+}
+function detectActivity(s){
+  s=s.toLowerCase();
+  if(/blockwork|block work|brick|masonry/.test(s))return'Blockwork';
+  if(/slab|concret|pour|casting/.test(s))return'Slab casting';
+  if(/formwork|shuttering|centering/.test(s))return'Formwork';
+  if(/waterproof/.test(s))return'Waterproofing';
+  if(/plaster/.test(s))return'Plastering';
+  if(/\btil(e|es|ing)\b/.test(s))return'Tiling';
+  if(/conduit|electrical|wiring/.test(s))return'Electrical conduit';
+  if(/plumb|\bpipe/.test(s))return'Plumbing';
+  if(/paint|putty/.test(s))return'Painting';
+  if(/\bblocks?\b/.test(s))return'Blockwork';
+  return null;
+}
+const MATKEY=w=>/cement/.test(w)?'cement':/sand/.test(w)?'sand':/block|brick/.test(w)?'block':/tile/.test(w)?'tile':/conduit/.test(w)?'conduit':null;
+function ruleParse(raw){
+  const s=norm(raw), out={language:/[\u0900-\u097F]/.test(raw)?'Hindi':/\b(kal|mein|hai|hua|baki|baaki|chahiye|log|ho gayi|ho gaya|din)\b/i.test(raw)?'Hinglish':'English',english:null,
+    tower:null,floor:null,zone:null,activity:detectActivity(s),progress_pct:null,workers:null,remaining_qty:null,unit:null,finish_in_days:null,issues:[],material_requests:[],contractor:null,confidence:0};
+  let m;
+  if(m=s.match(/tower\s*([a-f])\b/))out.tower=m[1].toUpperCase();
+  if(/ground floor/.test(s))out.floor=0;else if(m=s.match(/(?:floor|flr)\s*(?:no\.?\s*)?(\d{1,2})/)||s.match(/(\d{1,2})(?:st|nd|rd|th)\s*floor/))out.floor=+m[1];
+  if(m=s.match(/\b(north|south|east|west|central|lobby|terrace|basement|core)\b(?:\s*(wing|side|block|zone))?/)){const z=m[1][0].toUpperCase()+m[1].slice(1);out.zone=m[2]&&m[1]!=='core'?`${z} ${m[2]}`:z}
+  if(m=s.match(/(\d{1,3}(?:\.\d+)?)\s*(?:%|percent|pct)/))out.progress_pct=Math.min(100,+m[1]);
+  const W='(\\d{1,3}|'+Object.keys(NUMW).join('|')+')';
+  if(m=s.match(new RegExp('\\b'+W+'\\s*(?:workers?|labou?rers?|labou?r|masons?|men|people|persons?|helpers?)\\b'))||s.match(/(?:workers?|manpower|labou?r)\s*(?:count|present|today)?\s*[:=-]?\s*(\d{1,3})\b/))out.workers=isNaN(m[1])?NUMW[m[1]]:+m[1];
+  if(m=s.match(/(\d[\d,]*)\s*(blocks?|bricks?|bags?|sqm|sq\.?\s*m|sqft|m3|meters?|metres?|tonnes?|tons?|nos|m)?\s*(?:are\s*|is\s*|still\s*)?(?:left|remaining|balance|pending)\b/)){out.remaining_qty=+m[1].replace(/,/g,'');out.unit=m[2]||null}
+  const fin=s.match(/(?:finish|complete|done|ready|end)\w*[^.;]*?\b(day after tomorrow|tomorrow|today|in (\d+) days?)\b/)||s.match(/\b(day after tomorrow|tomorrow|today|in (\d+) days?)\b[^.;]*?(?:finish|complete|done|ready)/)||s.match(/\b(?:in\s+)?(\d+) days?\b[^.;]*?(?:finish|complete)/);
+  if(fin){const w=fin[1];out.finish_in_days=/^\d+$/.test(w)?+w:w==='today'?0:w==='tomorrow'?1:w==='day after tomorrow'?2:(fin[2]?+fin[2]:null)}
+  let rq=s.match(/(?:need|require|send|want|arrange)\s*(?:about|around)?\s*(\d[\d,]*)\s*(bags?|nos|blocks?|bricks?|tonnes?|tons?|sqm|m)?\s*(?:of\s+)?(cement|sand|blocks?|bricks?|tiles?|conduits?)?/)||s.match(/(\d[\d,]*)\s*(bags?|nos|blocks?|bricks?|tonnes?|tons?|sqm|m)\s*(?:of\s+)?(cement|sand|blocks?|bricks?|tiles?|conduits?)?\s*(?:chahiye|needed|required)/);
+  if(rq){const q=+rq[1].replace(/,/g,''),u=rq[2]||'',w=rq[3]||'';let k=MATKEY(w);if(!k)k=/bag/.test(u)?'cement':/ton/.test(u)?'sand':/block|brick/.test(u)?'block':/sqm/.test(u)?'tile':out.activity==='Electrical conduit'&&/^m$/.test(u)?'conduit':null;
+    if(k&&q&&!(out.remaining_qty===q&&!/need|require|send|want|arrange|chahiye/.test(s.slice(Math.max(0,rq.index-12),rq.index+12))))out.material_requests.push({item:k,qty:q,unit:MAT0[k].unit})}
+  s.split(/[.;,\n]|\bbut\b|\band\b(?=\s+(?:the|cutting|machine|rain|no|material))/).forEach(c=>{
+    c=c.trim();if(!c)return;
+    if(/injur|accident|unsafe|safety|\bfell\b|\bfall\b/.test(c))out.issues.push({type:'safety',text:c});
+    else if(/\b(no|not|ran out|out of|short(age)?|nahi)\b.*\b(blocks?|cement|sand|material|water|tiles?|supply|delivery)\b/.test(c))out.issues.push({type:'material',text:c});
+    else if(/rain|waterlog|storm/.test(c))out.issues.push({type:'weather',text:c});
+    else if(/breakdown|broke|not working|machine.*(down|fault)|mixer|crane|lift.*(down|fault)/.test(c))out.issues.push({type:'equipment',text:c});
+    else if(/absent|no show|fewer|labou?r.*short/.test(c))out.issues.push({type:'manpower',text:c});
+    else if(/crack|leak|seepage|defect|rework|damage/.test(c))out.issues.push({type:'quality',text:c});
+    else if(/waiting|approval|clearance|awaited|\bhold\b/.test(c))out.issues.push({type:'blocked',text:c});
+  });
+  if(m=raw.match(/contractor\s*[:\-]?\s*([A-Z][\w&.]+(?:\s+[A-Z][\w&.]+)?)/))out.contractor=m[1];
+  out.confidence=Math.min(.95,.45+.1*[out.tower,out.floor!==null,out.activity,out.progress_pct!==null||out.remaining_qty!==null,out.workers].filter(Boolean).length);
+  return out;
+}
+
+/* ---------- language understanding: Claude ---------- */
+async function aiParse(text){
+  const prompt=`You are the extraction engine of a WhatsApp assistant for Indian construction sites. The message may be English, Hindi, Hinglish or another Indian language, and may be a speech transcript with errors.
+Return ONLY one JSON object with exactly these keys:
+{"language":string,"english":string (short English translation),"tower":string|null (single letter),"floor":integer|null (ground=0),"zone":string|null (e.g. "West wing","Core"),"activity":one of ${JSON.stringify(Object.keys(ACT))}|null,"progress_pct":number|null,"workers":integer|null,"remaining_qty":number|null,"unit":string|null,"finish_in_days":integer|null (today=0, tomorrow=1),"issues":[{"type":"safety|material|weather|equipment|manpower|quality|blocked","text":string}],"material_requests":[{"item":"block|cement|sand|tile|conduit","qty":number}],"contractor":string|null,"confidence":number 0-1}
+Use null when a value is not stated. Never invent values.
+Message: """${text}"""`;
+  const r=await SAMPLE.json(prompt,{modelTier:'quick',cache:false});
+  const o=ruleParse('');Object.keys(o).forEach(k=>{if(r&&r[k]!==undefined)o[k]=r[k]});
+  o.tower=o.tower?String(o.tower).toUpperCase().slice(0,1):null;
+  o.floor=o.floor===null||o.floor===undefined||isNaN(o.floor)?null:+o.floor;
+  if(!ACT[o.activity])o.activity=detectActivity(String(o.activity||''));
+  o.issues=(o.issues||[]).filter(x=>x&&x.text).map(x=>({type:x.type||'blocked',text:String(x.text)}));
+  o.material_requests=(o.material_requests||[]).filter(x=>MAT0[x.item]&&+x.qty>0).map(x=>({item:x.item,qty:+x.qty,unit:MAT0[x.item].unit}));
+  o.confidence=Math.max(0,Math.min(1,+o.confidence||.8));
+  return o;
+}
+
+/* ---------- act: apply an update ---------- */
+const ISSUE_META={safety:{sev:'high',label:'Safety concern reported',owner:'Safety officer',action:'Inspect the location and record the finding.'},material:{sev:'medium',label:'Material problem reported',owner:'Procurement',action:'Confirm stock and delivery.'},weather:{sev:'low',label:'Weather disruption',owner:'Site engineer',action:'Log lost hours and re-plan the shift.'},equipment:{sev:'medium',label:'Equipment fault reported',owner:'Site engineer',action:'Arrange repair or a replacement.'},manpower:{sev:'medium',label:'Manpower shortfall',owner:'Contractor',action:'Ask the contractor to confirm crew.'},quality:{sev:'high',label:'Quality defect reported',owner:'QA/QC',action:'Inspect and raise a rework note.'},blocked:{sev:'medium',label:'Work blocked',owner:'Project manager',action:'Clear the approval or drawing.'}};
+
+function apply(p,photo,t0){
+  const log=[],checks=[],t=new Date();
+  const need=[];if(!p.tower)need.push('tower');if(p.floor===null||p.floor===undefined)need.push('floor');if(!p.activity)need.push('activity');
+  if(need.length){
+    checks.push({s:'no',t:`Missing ${need.join(', ')}. Update held, nothing changed.`});
+    return {held:true,p,checks,log:[{s:'wn',t:'Held for clarification. No project data changed.'}],
+      reply:`I could not place this update. Which ${need.join(' and ')} is it for? Example: “Tower A, Floor 4, west wing”.`};
+  }
+  let it=S.items.find(i=>i.tower===p.tower&&i.floor===p.floor&&i.activity===p.activity&&(!p.zone||i.zone.toLowerCase()===p.zone.toLowerCase()))
+      ||S.items.find(i=>i.tower===p.tower&&i.floor===p.floor&&i.activity===p.activity);
+  let isNew=false;
+  if(!it){const a=ACT[p.activity];it={id:`${p.tower}${p.floor}-${S.items.length}`,tower:p.tower,floor:p.floor,zone:p.zone||'Whole floor',activity:p.activity,boq:a.boq,done:0,workers:p.workers||5,plan:3,contractor:p.contractor||'Unassigned'};S.items.push(it);isNew=true;
+    checks.push({s:'wn',t:`${loc(it)} ${it.activity} is not in the BOQ. Added with a default quantity of ${fmt(it.boq)} ${a.unit}. Link it to the real BOQ line.`});}
+  else checks.push({s:'ok',t:`Location and activity found in BOQ: ${loc(it)} · ${it.activity} (${fmt(it.boq)} ${ACT[it.activity].unit}).`});
+  const before={done:it.done,pct:it.done/it.boq*100,workers:it.workers,d:derive(it)};
+  const a=ACT[it.activity];
+  let newDone=it.done;
+  if(p.progress_pct!==null&&p.progress_pct!==undefined){newDone=it.boq*p.progress_pct/100;
+    if(p.remaining_qty!==null&&p.remaining_qty!==undefined){const dr=it.boq-newDone,diff=Math.abs(dr-p.remaining_qty)/it.boq;
+      if(diff<=.05)checks.push({s:'ok',t:`Reported ${fmt(p.remaining_qty)} left matches the BOQ maths (${fmt(dr)} ${a.unit} left at ${fmt(p.progress_pct)}%).`});
+      else{checks.push({s:'wn',t:`Reported ${fmt(p.remaining_qty)} left but ${fmt(p.progress_pct)}% of the BOQ implies ${fmt(dr)}. Used the percentage and flagged it.`});
+        S.flags=S.flags.filter(f=>f.key!==it.id);S.flags.push({key:it.id,sev:'medium',title:'Quantity mismatch to verify',detail:`${loc(it)} ${it.activity}: said ${fmt(p.remaining_qty)} left, BOQ implies ${fmt(dr)}.`,action:'Re-measure on site.',owner:'Site engineer',msg:`Verify · ${PROJECT}\n${loc(it)} ${it.activity}: reported ${fmt(p.remaining_qty)} left, BOQ implies ${fmt(dr)}.\n(preview, not sent)`});}}
+  }else if(p.remaining_qty!==null&&p.remaining_qty!==undefined){newDone=Math.max(0,it.boq-p.remaining_qty);checks.push({s:'ok',t:`Progress derived from ${fmt(p.remaining_qty)} ${a.unit} left: ${fmt(newDone/it.boq*100)}%.`});}
+  else checks.push({s:'wn',t:'No progress figure in the message. Quantity left unchanged.'});
+  if(newDone<it.done-1e-9){checks.push({s:'wn',t:`Progress went down from ${fmt(before.pct)}% to ${fmt(newDone/it.boq*100)}%. Check for a correction or a wrong location.`});}
+  if(newDone>it.boq)newDone=it.boq;
+  const delta=Math.max(0,newDone-it.done);it.done=newDone;
+  if(p.workers)it.workers=p.workers;
+  if(p.contractor&&it.contractor==='Unassigned')it.contractor=p.contractor;
+  // materials consumed
+  const used=[];a.mats.forEach(([k,per])=>{const q=delta*per;if(q>0){S.mats[k].stock=Math.max(0,S.mats[k].stock-q);used.push(`${fmt(q)} ${S.mats[k].unit} ${S.mats[k].name.toLowerCase()}`)}});
+  // requests
+  (p.material_requests||[]).forEach(r=>{S.requests.push({...r,where:loc(it),t:hhmm(t)});});
+  // issues
+  const newIssues=[];
+  (p.issues||[]).forEach(x=>{const m=ISSUE_META[x.type]||ISSUE_META.blocked;const o={...m,text:x.text.replace(/^\s+/,''),where:loc(it)};S.issues.push(o);newIssues.push(o)});
+  const d=derive(it);
+  if(p.finish_in_days!==null&&p.finish_in_days!==undefined){
+    if(d.rem===0)checks.push({s:'ok',t:'Activity complete.'});
+    else if(d.days<=p.finish_in_days)checks.push({s:'ok',t:`Claimed finish ${dayStr(p.finish_in_days)} is achievable at ${fmt(d.cap)} ${a.unit}/day.`});
+    else checks.push({s:'wn',t:`Claimed finish ${dayStr(p.finish_in_days)} is not achievable. Forecast is ${dayStr(d.days)}${d.matNote?' because of material stock':' at the current crew rate'}.`});
+  }
+  // DPR
+  const mention=`${it.activity} ${fmt(d.pct)}% complete`+(it.workers?`, ${it.workers} workers`:'')+(d.rem>0?`, ${fmt(d.rem)} ${d.unit} left`:'');
+  S.dpr.push({t:hhmm(t),by:'Site engineer',id:it.id,text:mention,photo:photo||null,issues:newIssues.map(x=>x.label)});
+  // actions
+  log.push({s:'ok',t:`Progress updated: ${fmt(before.pct)}% → ${fmt(d.pct)}% (${fmt(it.done)}/${fmt(it.boq)} ${a.unit}).`});
+  log.push({s:'ok',t:`DPR entry #${S.dpr.length} added${photo?' with 1 photo as proof':''}.`});
+  log.push({s:'ok',t:`Remaining quantity: ${fmt(d.rem)} ${a.unit}.`});
+  log.push({s:d.variance>0?'wn':'ok',t:`Schedule re-forecast: finish ${d.rem?dayStr(d.days):'done'}, plan ${dayStr(it.plan)}${d.variance>0?` (+${d.variance} day${d.variance>1?'s':''})`:' (on plan)'}.`});
+  if(used.length)log.push({s:'ok',t:`Stock ledger: consumed ${used.join(', ')}.`});
+  if(d.matNote){const m=S.mats[d.matNote.mat];log.push({s:'no',t:`Material alert: ${fmt(d.matNote.stock)} ${m.unit} in stock vs ${fmt(d.matNote.need)} needed. Short by ${fmt(Math.ceil(d.matNote.shortMat))}.`});}
+  else log.push({s:'ok',t:'Material check: stock covers the remaining work.'});
+  const dc=d.variance>0?d.variance*it.workers*WAGE:0;
+  log.push({s:dc?'wn':'ok',t:`Cost: crew cost today ${inr(it.workers*WAGE)}${dc?`; delay adds ${inr(dc)}`:''}.`});
+  (p.material_requests||[]).forEach(r=>log.push({s:'ok',t:`Purchase request drafted: ${fmt(r.qty)} ${S.mats[r.item].unit} ${S.mats[r.item].name.toLowerCase()}.`}));
+  newIssues.forEach(x=>log.push({s:x.sev==='high'?'no':'wn',t:`${x.label}: routed to ${x.owner}.`}));
+  if(d.matNote||d.variance>0)log.push({s:'ok',t:'Manager alert prepared (preview below, not sent).'});
+  let reply=`<b>Logged.</b> ${esc(loc(it))}\n${esc(it.activity)} ${fmt(d.pct)}% · ${fmt(d.rem)} ${esc(d.unit)} left · ${it.workers} workers`;
+  if(d.rem>0)reply+=`\nForecast finish: ${esc(dayStr(d.days))}`+(d.variance>0?` (plan ${esc(dayStr(it.plan))})`:'');
+  if(d.matNote){const m=S.mats[d.matNote.mat];reply+=`\n<b>Stock warning:</b> ${fmt(d.matNote.stock)} ${m.unit} ${esc(m.name.toLowerCase())} vs ${fmt(d.matNote.need)} needed. Procurement notified.`}
+  newIssues.forEach(x=>reply+=`\n<b>Issue noted:</b> ${esc(x.label.toLowerCase())}.`);
+  if(isNew)reply+=`\nThis activity was not in the BOQ. I added it for now.`;
+  S.hl=it.id;
+  return {held:false,p,it,checks,log,reply};
+}
+
+/* ---------- process a message ---------- */
+async function processMessage(text,{voice=false,photo=null,auto=false}={}){
+  text=text.trim();if(!text||S.busy)return;
+  S.busy=true;const t0=performance.now(),now=new Date();
+  S.chat.push({who:'eng',text,time:hhmm(now),voice,photo});renderChat(true);
+  let p,engine='Offline rules',note=null;
+  const tx0=performance.now();
+  if(ENGINE==='ai'&&SAMPLE&&!auto){try{p=await aiParse(text);engine='Claude LLM'}catch(e){note=e&&e.code?e.code:'error';p=ruleParse(text)}}
+  else p=ruleParse(text);
+  const tEx=performance.now()-tx0;
+  const tv0=performance.now();
+  const res=apply(p,photo,t0);
+  const tAct=performance.now()-tv0;
+  const total=performance.now()-t0;
+  res.engine=engine;res.note=note;res.times={ex:tEx,act:tAct,total};res.text=text;
+  S.last=res;
+  S.chat.push({who:'bot',html:res.reply,time:hhmm(new Date())});
+  S.busy=false;renderAll();
+}
+
+/* ---------- rendering ---------- */
+function renderChat(typing){
+  const c=$('#chat');
+  c.innerHTML=S.chat.map(m=>m.who==='eng'
+    ?`<div class="msg eng">${m.photo?`<img src="${esc(m.photo)}" alt="Attached site photo">`:''}${m.voice?`<div class="tag">▮▮▯▮▯▮ voice note · transcript</div>`:''}${esc(m.text)}<div class="meta"><span></span><span>${m.time} ✓✓</span></div></div>`
+    :`<div class="msg bot">${m.html}<div class="meta"><span>Construction OS</span><span>${m.time}</span></div></div>`).join('')+(typing?'<div class="typing">Construction OS is reading the update…</div>':'');
+  c.scrollTop=c.scrollHeight;
+}
+function renderUnderstood(){
+  const r=S.last;
+  if(!r){$('#pipe').innerHTML='';$('#kv').innerHTML='<p class="empty">Send an update to see what the AI extracts.</p>';$('#checks').innerHTML='';$('#fired').innerHTML='';return}
+  const p=r.p;
+  $('#engLabel').textContent=r.engine+(r.note?' (Claude unavailable, fell back)':'');
+  $('#pipe').innerHTML=`<div><span class="label">Capture</span><b>${esc(p.language)}</b></div><div><span class="label">Extract</span><b>${Math.round(r.times.ex)} ms</b></div><div><span class="label">Act</span><b>${Math.round(r.times.act)} ms</b></div><div><span class="label">Total</span><b>${(r.times.total/1000).toFixed(2)} s</b></div>`;
+  const f=(k,v)=>`<div class="${v===null||v===undefined||v===''?'miss':''}"><span class="label">${k}</span><b>${v===null||v===undefined||v===''?'not stated':esc(v)}</b></div>`;
+  const rm=(p.material_requests||[]).map(x=>`${fmt(x.qty)} ${x.unit} ${x.item}`).join(', ');
+  $('#kv').innerHTML=f('Tower',p.tower)+f('Floor',p.floor)+f('Zone',p.zone)+f('Activity',p.activity)+f('Progress',p.progress_pct!=null?fmt(p.progress_pct)+'%':null)+f('Workers',p.workers)+f('Quantity left',p.remaining_qty!=null?`${fmt(p.remaining_qty)} ${p.unit||''}`:null)+f('Expected finish',p.finish_in_days!=null?dayStr(p.finish_in_days):null)+f('Issues',(p.issues||[]).map(x=>x.type).join(', '))+f('Material request',rm)+f('Contractor',p.contractor)+f('Confidence',Math.round(p.confidence*100)+'%');
+  const ic={ok:'✓',no:'✕',wn:'!'};
+  $('#checks').innerHTML=r.checks.map(c=>`<li><span class="${c.s}">${ic[c.s]}</span><span>${esc(c.t)}</span></li>`).join('');
+  $('#fired').innerHTML=r.log.map(c=>`<li><span class="${c.s}">${ic[c.s]}</span><span>${esc(c.t)}</span></li>`).join('');
+}
+function pctBar(p,cls){return `<div class="bar ${cls||''}"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div>`}
+function renderDash(){
+  const T=totals();
+  const overall=T.earned/T.budget*100;
+  $('#pProgress').innerHTML=`<h3>Progress <small>by BOQ value</small></h3><div class="big num">${fmt(overall)}%</div><div style="margin:8px 0 14px">${pctBar(overall)}</div>`+
+    S.items.map(it=>{const d=derive(it);return `<div class="row ${S.hl===it.id?'hl':''}"><div class="rt"><span>${esc(it.activity)}</span><span class="num mono">${fmt(d.pct)}%</span></div>${pctBar(d.pct,d.pct>=100?'g':'')}<div class="note">${esc(loc(it))} · ${fmt(it.done)}/${fmt(it.boq)} ${d.unit}</div></div>`}).join('');
+  $('#pCost').innerHTML=`<h3>Cost <small>forecast</small></h3><div class="big num">${inr(T.forecast)}</div><div class="note">Forecast at completion for the tracked BOQ lines</div><div style="margin:10px 0">${pctBar(T.earned/T.forecast*100)}</div><div class="stat"><div><span class="label">Budget</span><b class="num">${inr(T.budget)}</b></div><div><span class="label">Earned</span><b class="num">${inr(T.earned)}</b></div><div><span class="label">Delay cost</span><b class="num" style="color:${T.delayCost?'var(--bad)':'inherit'}">${inr(T.delayCost)}</b></div><div><span class="label">Crew today</span><b class="num">${inr(T.labour)}</b></div></div><p class="note" style="margin-top:10px">Delay cost = delay days × crew × ${inr(WAGE)} per worker-day. Rates are sample values.</p>`;
+  $('#pSched').innerHTML=`<h3>Schedule <small>forecast vs plan</small></h3><div class="tbl" style="border:0"><table><thead><tr><th>Location</th><th>Activity</th><th>Left</th><th>Crew rate/day</th><th>Plan finish</th><th>Forecast</th><th>Status</th></tr></thead><tbody>`+
+    S.items.map(it=>{const d=derive(it);const st=d.rem===0?'<span class="pill good">Complete</span>':d.variance>0?`<span class="pill bad">+${d.variance} day${d.variance>1?'s':''}</span>`:'<span class="pill good">On plan</span>';return `<tr ${S.hl===it.id?'style="background:var(--accent-soft)"':''}><td>${esc(loc(it))}</td><td>${esc(it.activity)}</td><td class="num mono">${fmt(d.rem)} ${d.unit}</td><td class="num mono">${fmt(d.cap)}</td><td>${esc(dayStr(it.plan))}</td><td>${d.rem?esc(dayStr(d.days)):'—'}</td><td>${st}</td></tr>`}).join('')+`</tbody></table></div>`;
+  const keys=Object.keys(S.mats);
+  $('#pMat').innerHTML=`<h3>Materials <small>3-day need</small></h3>`+keys.map(k=>{const m=S.mats[k],dm=demand3(k),short=dm-m.stock;const max=Math.max(m.stock,dm,1);
+    return `<div class="row"><div class="rt"><span>${m.name}</span><span>${short>0.5?`<span class="pill bad">Short ${fmt(Math.ceil(short))} ${m.unit}</span>`:'<span class="pill good">OK</span>'}</span></div><div class="bar"><i style="width:${m.stock/max*100}%"></i></div><div class="note num">Stock ${fmt(m.stock)} ${m.unit} · need ${fmt(dm)} · lead ${m.lead} d</div></div>`}).join('')+
+    `<div style="margin-top:10px"><button class="btn sm" id="rfqBtn" type="button">Draft RFQ</button></div><div id="rfq"></div>`;
+  $('#rfqBtn').onclick=()=>{
+    const lines=[];keys.forEach(k=>{const m=S.mats[k],s=demand3(k)-m.stock;if(s>0.5)lines.push(`- ${m.name}: ${fmt(Math.ceil(s))} ${m.unit}, needed by ${dayStr(Math.max(1,m.lead))}`)});
+    S.requests.forEach(r=>lines.push(`- ${S.mats[r.item].name}: ${fmt(r.qty)} ${r.unit} (requested at ${r.t}, ${r.where})`));
+    $('#rfq').innerHTML=`<div class="paper" style="margin-top:10px;max-height:200px">${esc(lines.length?`RFQ · ${PROJECT}\n${lines.join('\n')}\nPlease quote rate and delivery.\n(draft, not sent)`:'No material needs to order right now.')}</div>`;
+  };
+  const R=risks();
+  $('#pRisk').innerHTML=`<h3>Risk register <small>${R.length} open</small></h3>`+(R.length?R.map((r,i)=>`<div class="risk ${r.sev}"><span class="pill ${r.sev==='high'?'bad':r.sev==='medium'?'warn':'info'}">${r.sev}</span> <b style="display:inline">${esc(r.title)}</b><div>${esc(r.detail)}</div><div class="note">Owner: ${esc(r.owner)} · Action: ${esc(r.action)}</div><details><summary>Preview WhatsApp alert</summary><div class="msgp">${esc(r.msg)}</div></details></div>`).join(''):'<p class="empty">No open risks. Send an update to see alerts appear.</p>');
+  renderDpr(T);
+}
+function dprText(T){
+  const d=new Date();let t=`DAILY PROGRESS REPORT\n${PROJECT} (sample data)\nDate: ${d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}\nManpower on site: ${T.men}\n\nPROGRESS\n`;
+  S.dpr.forEach((e,i)=>{const it=S.items.find(x=>x.id===e.id);t+=`${i+1}. ${e.t}  ${it?loc(it):''}\n   ${e.text}${e.photo?' · 1 photo':''}${e.sample?' (earlier entry)':''}\n`});
+  t+=`\nMATERIAL\n`;const sh=[];Object.keys(S.mats).forEach(k=>{const m=S.mats[k],s=demand3(k)-m.stock;t+=`- ${m.name}: stock ${fmt(m.stock)} ${m.unit}${s>0.5?` (short ${fmt(Math.ceil(s))})`:''}\n`});
+  S.requests.forEach(r=>t+=`- Request: ${fmt(r.qty)} ${r.unit} ${S.mats[r.item].name.toLowerCase()} (${r.where})\n`);
+  t+=`\nISSUES\n`;if(S.issues.length)S.issues.forEach(x=>t+=`- ${x.where}: ${x.text}\n`);else t+='- None reported\n';
+  t+=`\nTOMORROW\n`;S.items.forEach(it=>{const x=derive(it);if(x.rem>0)t+=`- ${loc(it)} ${it.activity}: ${fmt(x.rem)} ${x.unit} left, forecast ${dayStr(x.days)}\n`});
+  return t;
+}
+function renderDpr(T){
+  const txt=dprText(T);
+  $('#pDpr').innerHTML=`<h3>Daily progress report <small>auto-generated · ${S.dpr.length} entries</small></h3><div class="paper">${esc(txt)}</div><div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm" id="cpyBtn" type="button">Copy DPR</button><span class="note" id="cpyNote">Earlier entries are sample data from the day.</span></div>`;
+  $('#cpyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#cpyNote').textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents($('#pDpr .paper'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#cpyNote').textContent='Selected. Press Ctrl/Cmd+C to copy.'}};
+}
+function renderAll(){renderChat(false);renderUnderstood();renderDash()}
+
+/* ---------- wiring ---------- */
+let photoURL=null;
+function setEngine(e){ENGINE=e;$('#eng-ai').setAttribute('aria-pressed',e==='ai');$('#eng-rules').setAttribute('aria-pressed',e==='rules')}
+function send(){const v=$('#inp').value;if(!v.trim())return;const ph=photoURL;photoURL=null;$('#photo').value='';$('#inp').value='';processMessage(v,{voice:window.__voice,photo:ph});window.__voice=false}
+$('#send').onclick=send;
+$('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('#inp').addEventListener('input',()=>{window.__voice=false;const t=$('#inp');t.style.height='auto';t.style.height=Math.min(96,t.scrollHeight)+'px'});
+$('#chips').innerHTML=SAMPLES.map((s,i)=>`<button type="button" data-i="${i}">${esc(s.k)}</button>`).join('')+'<button type="button" id="resetBtn">Reset project</button>';
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='resetBtn'){S=fresh();S.last=null;S.chat=[{who:'bot',html:'<b>Skyline Site Updates</b>\nSend a voice note or text. I will update the project.',time:hhmm(new Date())}];renderAll();return}
+  const s=SAMPLES[+b.dataset.i];$('#inp').value=s.t;window.__voice=!!s.voice;$('#inp').focus()});
+$('#photo').addEventListener('change',e=>{const f=e.target.files[0];if(f){photoURL=URL.createObjectURL(f);$('#inp').placeholder='Photo attached. Add a note and send.'}});
+$('#eng-rules').onclick=()=>setEngine('rules');
+$('#eng-ai').onclick=()=>{if(SAMPLE)setEngine('ai')};
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const el=document.getElementById(b.dataset.go);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}));
+$('#themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark'};
+
+/* boot with the example already applied */
+S=fresh();
+S.chat=[{who:'bot',html:'<b>Skyline Site Updates</b>\nSend a voice note or text. I will update the project.',time:hhmm(new Date())}];
+renderAll();
+ENGINE='rules';
+processMessage(SAMPLES[0].t,{voice:true,auto:true});
+
+/* optional capabilities */
+(async()=>{
+  try{const s=await claude.use('sample');if(s){SAMPLE=s;const b=$('#eng-ai');b.disabled=false;setEngine('ai')}}catch(e){}
+  try{const d=await claude.use('dictation');if(d){const mic=$('#mic');mic.hidden=false;let base='';
+    d.onState(({state})=>{mic.classList.toggle('rec',state==='listening');mic.textContent=state==='listening'?'Stop':'Mic'});
+    d.onPartial(({text})=>{$('#inp').value=(base+' '+text).trim()});
+    d.onFinal(({text})=>{base=(base+' '+text).trim();$('#inp').value=base;window.__voice=true});
+    mic.onclick=()=>{if(mic.classList.contains('rec')){d.stop();return}base=$('#inp').value;d.start().catch(()=>{})};
+  }}catch(e){}
+})();
+</script>
+
+</body></html>
